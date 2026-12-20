@@ -5,7 +5,7 @@
  */
 
 import { definePluginSettings } from "@api/Settings";
-import { OptionType } from "@utils/types";
+import { makeRange, OptionType } from "@utils/types";
 
 import { clearGifCache, syncGifCache } from "./gifCache";
 
@@ -34,12 +34,27 @@ export interface Folder {
     emojis: EmojiItem[];
 }
 
+export const MIN_GIF_COLUMNS = 3;
+export const MAX_GIF_COLUMNS = 12;
+
 export const settings = definePluginSettings({
     cacheGifs: {
         type: OptionType.BOOLEAN,
         description: "Сохранять избранные гифки и гифки из папок на диск, чтобы они открывались мгновенно. Выключение очищает кеш",
         default: true,
         onChange: (enabled: boolean) => enabled ? syncGifCache() : clearGifCache()
+    },
+    compactGifs: {
+        type: OptionType.BOOLEAN,
+        description: "Ровная сетка: все гифки в папках и в избранном одного размера, квадратами",
+        default: false
+    },
+    compactGifColumns: {
+        type: OptionType.SLIDER,
+        description: "Сколько гифок в одном ряду в ровной сетке",
+        markers: makeRange(MIN_GIF_COLUMNS, MAX_GIF_COLUMNS, 1),
+        default: 6,
+        stickToMarkers: true
     },
     folders: {
         type: OptionType.CUSTOM,

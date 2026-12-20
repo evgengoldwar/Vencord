@@ -31,6 +31,8 @@ function getPickerEmoji(dataset: DOMStringMap): EmojiItem | null {
 // FrecencyUserSettings, which contains favorite gifs
 const FRECENCY_SETTINGS_TYPE = 2;
 
+const isCompactFavorites = (resultType: string) => settings.store.compactGifs && resultType === "Favorites";
+
 const debouncedSyncGifCache = debounce(syncGifCache, 2000);
 
 const expressionPickerMenuPatch: NavContextMenuPatchCallback = (children, { target }: { target?: HTMLElement; }) => {
@@ -105,6 +107,20 @@ export default definePlugin({
                 {
                     match: /(renderGIF\(\)\{let\{src:(\i).{0,100}?src:\i\()\2\)/,
                     replace: "$1$self.getCachedGifSrc($2))"
+                },
+                // Uniform grid for favorites: fixed column count and square items
+                {
+                    match: /(ref:this\._masonryRef,.{0,80}?columns:)(\i)/,
+                    replace: "$1$self.getGifColumns($2,this.props.resultType)"
+                },
+                {
+                    match: /(getItemHeight=\(\i,\i,(\i)\)=>\{.{0,120}?return null==(\i)\?0:)\2\*\(\3\.height\/\3\.width\)/,
+                    replace: "$1$self.getGifItemHeight($2,$3,this.props.resultType)"
+                },
+                // Crops gifs to fill square items instead of stretching them
+                {
+                    match: /(innerRef:\i=>\{this\.ref=\i\},className:)(\i\.\i)/,
+                    replace: "$1$self.getGifItemClass($2)"
                 }
             ]
         }
@@ -126,6 +142,18 @@ export default definePlugin({
     },
 
     getCachedGifSrc,
+
+    getGifColumns(columns: number, resultType: string) {
+        return isCompactFavorites(resultType) ? settings.store.compactGifColumns : columns;
+    },
+
+    getGifItemHeight(width: number, gif: { width: number; height: number; }, resultType: string) {
+        return isCompactFavorites(resultType) ? width : width * (gif.height / gif.width);
+    },
+
+    getGifItemClass(className: string) {
+        return settings.store.compactGifs ? `${className} vc-expfolders-cover` : className;
+    },
 
     renderFolderTabs: ErrorBoundary.wrap((props: FolderTabsProps) => <FolderTabs {...props} />, { noop: true }),
     renderFolderView: ErrorBoundary.wrap((props: FolderViewProps) => <FolderView {...props} />, { noop: true })

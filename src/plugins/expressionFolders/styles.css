@@ -41,6 +41,18 @@
     cursor: pointer;
 }
 
+.vc-expfolders-header-actions,
+.vc-expfolders-columns {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.vc-expfolders-header-button-active {
+    color: var(--text-strong);
+    background: var(--interactive-background-hover);
+}
+
 .vc-expfolders-header-button:hover {
     color: var(--interactive-text-hover);
     background: var(--interactive-background-hover);
@@ -56,6 +68,20 @@
 .vc-expfolders-gif-grid {
     columns: 3;
     column-gap: 8px;
+}
+
+.vc-expfolders-gif-grid-compact {
+    display: grid;
+    gap: 6px;
+}
+
+.vc-expfolders-gif-grid-compact .vc-expfolders-gif {
+    margin-bottom: 0;
+}
+
+.vc-expfolders-gif-grid-compact .vc-expfolders-gif :is(img, video),
+.vc-expfolders-cover :is(img, video) {
+    object-fit: cover;
 }
 
 .vc-expfolders-gif {

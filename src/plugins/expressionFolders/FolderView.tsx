@@ -11,7 +11,7 @@ import { findByPropsLazy } from "@webpack";
 import { Clickable, ContextMenuApi, EmojiStore, ExpressionPickerStore, IconUtils, Menu, Tooltip, useEffect } from "@webpack/common";
 import type { ComponentType, MouseEvent, ReactNode } from "react";
 
-import { EmojiItem, Folder, getFolderIdFromView, getFolderView, moveFolder, removeGif, settings, toggleEmoji } from "./data";
+import { EmojiItem, Folder, getFolderIdFromView, getFolderView, MAX_GIF_COLUMNS, MIN_GIF_COLUMNS, moveFolder, removeGif, settings, toggleEmoji } from "./data";
 import { GifPreview } from "./GifPreview";
 import { cl, confirmDeleteFolder, openFolderModal, openGifSelectModal } from "./modals";
 
@@ -160,8 +160,13 @@ function EmojiGrid({ folder, onSelectEmoji }: { folder: Folder; onSelectEmoji: F
 }
 
 function GifGrid({ folder, onSelectGIF }: { folder: Folder; onSelectGIF: FolderViewProps["onSelectGIF"]; }) {
+    const { compactGifs, compactGifColumns } = settings.use(["compactGifs", "compactGifColumns"]);
+
     return (
-        <div className={cl("gif-grid")}>
+        <div
+            className={cl(compactGifs ? "gif-grid-compact" : "gif-grid")}
+            style={compactGifs ? { gridTemplateColumns: `repeat(${compactGifColumns}, 1fr)` } : undefined}
+        >
             {folder.gifs.map(gif => (
                 <Clickable
                     key={gif.url}
@@ -169,10 +174,36 @@ function GifGrid({ folder, onSelectGIF }: { folder: Folder; onSelectGIF: FolderV
                     onClick={e => onSelectGIF?.({ ...gif }, e)}
                     onContextMenu={e => openItemMenu(e, () => removeGif(folder, gif))}
                 >
-                    <GifPreview gif={gif} />
+                    <GifPreview gif={gif} square={compactGifs} />
                 </Clickable>
             ))}
         </div>
+    );
+}
+
+function GifLayoutControls() {
+    const { compactGifs, compactGifColumns } = settings.use(["compactGifs", "compactGifColumns"]);
+
+    const changeColumns = (offset: number) => {
+        settings.store.compactGifColumns = Math.min(MAX_GIF_COLUMNS, Math.max(MIN_GIF_COLUMNS, compactGifColumns + offset));
+    };
+
+    return (
+        <>
+            {compactGifs && (
+                <div className={cl("columns")}>
+                    <Clickable className={cl("header-button")} onClick={() => changeColumns(-1)}>−</Clickable>
+                    <Text tag="span" size="sm" weight="medium" defaultColor={false}>{compactGifColumns} в ряд</Text>
+                    <Clickable className={cl("header-button")} onClick={() => changeColumns(1)}>+</Clickable>
+                </div>
+            )}
+            <Clickable
+                className={cl("header-button", { "header-button-active": compactGifs })}
+                onClick={() => settings.store.compactGifs = !compactGifs}
+            >
+                <Text tag="span" size="sm" weight="medium" defaultColor={false}>Ровная сетка</Text>
+            </Clickable>
+        </>
     );
 }
 
@@ -208,10 +239,13 @@ export function FolderView({ activeView, onSelectGIF, onSelectEmoji }: FolderVie
             <div className={cl("header")}>
                 <Text size="md" weight="semibold">{folder.name}</Text>
                 {folder.type === "gif" && (
-                    <Clickable className={cl("header-button")} onClick={() => openGifSelectModal(folder)}>
-                        <PlusIcon width={16} height={16} />
-                        <Text tag="span" size="sm" weight="medium" defaultColor={false}>Добавить гифки</Text>
-                    </Clickable>
+                    <div className={cl("header-actions")}>
+                        <GifLayoutControls />
+                        <Clickable className={cl("header-button")} onClick={() => openGifSelectModal(folder)}>
+                            <PlusIcon width={16} height={16} />
+                            <Text tag="span" size="sm" weight="medium" defaultColor={false}>Добавить гифки</Text>
+                        </Clickable>
+                    </div>
                 )}
             </div>
             <div className={cl("scroller")}>
