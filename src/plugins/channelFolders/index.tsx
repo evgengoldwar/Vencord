@@ -137,6 +137,24 @@ export default definePlugin({
                     replace: "$1$2=>$self.getSectionRows(this,$2))"
                 },
                 {
+                    // Collapsed folders always hide every channel, even unread or selected ones
+                    match: /computeState\(\i\)\{(?=let\{selectedChannel:\i,selectedVoiceChannelId:\i,activeJoinedRelevantThreads:\i,activeJoinedUnreadThreads:)/,
+                    replace: "$&if($self.isCollapsedFolderChannel(this))return{renderLevel:3,threadIds:[]};"
+                },
+                // Channels in folders are always shown, even if they are favorited, not opted in or muted
+                {
+                    match: /if\((?=\i\(\i,this\.record\)\)return\{renderLevel:1)/,
+                    replace: "$&!$self.isFolderChannel(this)&&"
+                },
+                {
+                    match: /!(\i)\.optInEnabled\|\|\1\.optedInChannels\.has\(this\.id\)/,
+                    replace: "!$1.optInEnabled||$self.isFolderChannel(this)||$1.optedInChannels.has(this.id)"
+                },
+                {
+                    match: /(\i)\.hideMutedChannels&&\1\.mutedChannelIds\.has\(this\.id\)\?\{renderLevel:2/,
+                    replace: "!$self.isFolderChannel(this)&&$&"
+                },
+                {
                     match: /(sortBy\()(\i)=>\{let\{record:(\i)\}=\2;return \3\.isGuildVocal\(\)\?\3\.position\+1e4:\3\.position\}/,
                     replace: "$1$2=>$self.getChannelSortKey(this,$2.record)"
                 }
@@ -244,6 +262,14 @@ export default definePlugin({
         if (folder) return folder.channelIds.indexOf(record.id);
 
         return record.isGuildVocal() ? record.position + 1e4 : record.position;
+    },
+
+    isFolderChannel(channel: { category: { id?: string; }; }) {
+        return channel.category.id != null && findFolder(channel.category.id) != null;
+    },
+
+    isCollapsedFolderChannel(channel: { category: { id?: string; isCollapsed: boolean; }; }) {
+        return channel.category.isCollapsed && this.isFolderChannel(channel);
     },
 
     getGuildIdForFolder(id: string) {
