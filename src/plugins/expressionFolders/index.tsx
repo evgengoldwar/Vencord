@@ -13,6 +13,7 @@ import { debounce } from "@shared/debounce";
 import { Devs } from "@utils/constants";
 import definePlugin from "@utils/types";
 import { EmojiStore, Menu } from "@webpack/common";
+import type { ReactElement } from "react";
 
 import { EmojiItem, hasEmoji, settings, toggleEmoji } from "./data";
 import { FolderTabs, FolderTabsProps, FolderView, FolderViewProps } from "./FolderView";
@@ -85,12 +86,25 @@ export default definePlugin({
                     match: /\(0,\i\.jsx\)\((\i),\{id:\i\.\i,"aria-controls":\i\.\i,"aria-selected":(\i)===\i\.\i\.SOUNDBOARD,[^}]{0,200}\}\)(?=\])/g,
                     replace: "$&,$self.renderFolderTabs({TabComponent:$1,activeView:$2})"
                 },
+                // Hides the stickers tab
+                {
+                    match: /(\i)(?=\?\(0,\i\.jsx\)\(\i,\{id:\i\.\i,"aria-controls":\i\.\i,"aria-selected":\i===\i\.\i\.STICKER)/g,
+                    replace: "$self.shouldShowStickerTab()&&$1"
+                },
                 // Renders the content of the selected folder next to the built-in tab panels
                 {
                     match: /(?<=,)(?=(\i)===\i\.\i\.STICKER&&\i\?\(0,\i\.jsx\)\(\i,\{isLoading:\i,channel:\i,.{0,300}?onSelectGIF:(\i),.{0,600}?onSelectEmoji:(\i),)/g,
                     replace: "$self.renderFolderView({activeView:$1,onSelectGIF:$2,onSelectEmoji:$3}),"
                 }
             ]
+        },
+        // Removes hidden buttons (gift, stickers, apps) from the chat input bar
+        {
+            find: '"appLauncher")',
+            replacement: {
+                match: /0===(\i)\.length(?=.{0,25}?\(0,\i\.jsxs?\)\(.{0,75}?children:\1)/,
+                replace: "($self.filterChatButtons($1),$&)"
+            }
         },
         {
             find: '"GIFPickerContextMenu"',
@@ -142,6 +156,19 @@ export default definePlugin({
     },
 
     getCachedGifSrc,
+
+    shouldShowStickerTab: () => !settings.store.hideStickerTab,
+
+    filterChatButtons(buttons: ReactElement[]) {
+        const { hideGiftButton, hideStickerButton, hideAppsButton } = settings.store;
+        const hidden = new Set<unknown>();
+        if (hideGiftButton) hidden.add("gift");
+        if (hideStickerButton) hidden.add("sticker");
+        if (hideAppsButton) hidden.add("appLauncher");
+
+        for (let i = buttons.length - 1; i >= 0; i--)
+            if (hidden.has(buttons[i]?.key)) buttons.splice(i, 1);
+    },
 
     getGifColumns(columns: number, resultType: string) {
         return isCompactFavorites(resultType) ? settings.store.compactGifColumns : columns;

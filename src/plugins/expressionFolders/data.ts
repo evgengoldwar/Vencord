@@ -56,6 +56,26 @@ export const settings = definePluginSettings({
         default: 6,
         stickToMarkers: true
     },
+    hideGiftButton: {
+        type: OptionType.BOOLEAN,
+        description: "Скрыть кнопку подарка в строке сообщения",
+        default: false
+    },
+    hideStickerButton: {
+        type: OptionType.BOOLEAN,
+        description: "Скрыть кнопку стикеров в строке сообщения",
+        default: false
+    },
+    hideAppsButton: {
+        type: OptionType.BOOLEAN,
+        description: "Скрыть кнопку приложений в строке сообщения",
+        default: false
+    },
+    hideStickerTab: {
+        type: OptionType.BOOLEAN,
+        description: "Скрыть вкладку «Стикеры» в окне выбора гифок и эмодзи",
+        default: false
+    },
     folders: {
         type: OptionType.CUSTOM,
         default: [] as Folder[]
