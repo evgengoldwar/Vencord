@@ -7,6 +7,8 @@
 import { definePluginSettings } from "@api/Settings";
 import { OptionType } from "@utils/types";
 
+import { clearGifCache, syncGifCache } from "./gifCache";
+
 export type FolderType = "gif" | "emoji";
 
 export interface GifItem {
@@ -33,6 +35,12 @@ export interface Folder {
 }
 
 export const settings = definePluginSettings({
+    cacheGifs: {
+        type: OptionType.BOOLEAN,
+        description: "Сохранять избранные гифки и гифки из папок на диск, чтобы они открывались мгновенно. Выключение очищает кеш",
+        default: true,
+        onChange: (enabled: boolean) => enabled ? syncGifCache() : clearGifCache()
+    },
     folders: {
         type: OptionType.CUSTOM,
         default: [] as Folder[]

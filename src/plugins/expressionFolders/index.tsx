@@ -9,12 +9,14 @@ import "./styles.css";
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { FolderIcon } from "@components/Icons";
+import { debounce } from "@shared/debounce";
 import { Devs } from "@utils/constants";
 import definePlugin from "@utils/types";
 import { EmojiStore, Menu } from "@webpack/common";
 
 import { EmojiItem, hasEmoji, settings, toggleEmoji } from "./data";
 import { FolderTabs, FolderTabsProps, FolderView, FolderViewProps } from "./FolderView";
+import { getCachedGifSrc, syncGifCache } from "./gifCache";
 import { openFolderModal } from "./modals";
 
 function getPickerEmoji(dataset: DOMStringMap): EmojiItem | null {
@@ -25,6 +27,11 @@ function getPickerEmoji(dataset: DOMStringMap): EmojiItem | null {
     const emoji = EmojiStore.getCustomEmojiById(id);
     return { id, name: emoji?.name ?? name.replace(/~\d+$/, ""), animated: emoji?.animated ?? false };
 }
+
+// FrecencyUserSettings, which contains favorite gifs
+const FRECENCY_SETTINGS_TYPE = 2;
+
+const debouncedSyncGifCache = debounce(syncGifCache, 2000);
 
 const expressionPickerMenuPatch: NavContextMenuPatchCallback = (children, { target }: { target?: HTMLElement; }) => {
     if (target?.dataset.type !== "emoji") return;
@@ -82,12 +89,43 @@ export default definePlugin({
                     replace: "$self.renderFolderView({activeView:$1,onSelectGIF:$2,onSelectEmoji:$3}),"
                 }
             ]
+        },
+        {
+            find: '"GIFPickerContextMenu"',
+            replacement: [
+                // Plays cached files in the gif picker (favorites, search results) instead of downloading them again
+                {
+                    match: /(\.oncanplay=this\.handleCanPlay,\i\.src=)(\i)/,
+                    replace: "$1$self.getCachedGifSrc($2)"
+                },
+                {
+                    match: /(this\._image\.src=\i\()(\i\.src)\)/,
+                    replace: "$1$self.getCachedGifSrc($2))"
+                },
+                {
+                    match: /(renderGIF\(\)\{let\{src:(\i).{0,100}?src:\i\()\2\)/,
+                    replace: "$1$self.getCachedGifSrc($2))"
+                }
+            ]
         }
     ],
+
+    flux: {
+        USER_SETTINGS_PROTO_UPDATE({ settings }: { settings: { type: number; }; }) {
+            if (settings.type === FRECENCY_SETTINGS_TYPE) debouncedSyncGifCache();
+        }
+    },
 
     contextMenus: {
         "expression-picker": expressionPickerMenuPatch
     },
+
+    start() {
+        // wait for Discord to finish loading before downloading anything
+        setTimeout(syncGifCache, 10_000);
+    },
+
+    getCachedGifSrc,
 
     renderFolderTabs: ErrorBoundary.wrap((props: FolderTabsProps) => <FolderTabs {...props} />, { noop: true }),
     renderFolderView: ErrorBoundary.wrap((props: FolderViewProps) => <FolderView {...props} />, { noop: true })
