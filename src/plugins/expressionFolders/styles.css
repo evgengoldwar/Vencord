@@ -1,0 +1,149 @@
+.vc-expfolders-add-tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    color: var(--interactive-text-default);
+    cursor: pointer;
+}
+
+.vc-expfolders-add-tab:hover {
+    color: var(--interactive-text-hover);
+    background: var(--interactive-background-hover);
+}
+
+.vc-expfolders-view {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.vc-expfolders-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 16px;
+    color: var(--text-strong);
+}
+
+.vc-expfolders-header-button {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    color: var(--interactive-text-default);
+    cursor: pointer;
+}
+
+.vc-expfolders-header-button:hover {
+    color: var(--interactive-text-hover);
+    background: var(--interactive-background-hover);
+}
+
+.vc-expfolders-scroller {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0 8px 8px 16px;
+}
+
+.vc-expfolders-gif-grid {
+    columns: 3;
+    column-gap: 8px;
+}
+
+.vc-expfolders-gif {
+    position: relative;
+    break-inside: avoid;
+    margin-bottom: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.vc-expfolders-gif img,
+.vc-expfolders-gif video {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.vc-expfolders-gif:hover {
+    outline: 2px solid var(--brand-500);
+}
+
+.vc-expfolders-gif-selected {
+    outline: 3px solid var(--brand-500);
+}
+
+.vc-expfolders-gif-selected::after {
+    content: "✓";
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--brand-500);
+    color: white;
+    font-weight: 700;
+    text-align: center;
+    line-height: 22px;
+}
+
+.vc-expfolders-emoji-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 48px);
+    gap: 4px;
+}
+
+.vc-expfolders-emoji {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.vc-expfolders-emoji:hover {
+    background: var(--interactive-background-hover);
+}
+
+.vc-expfolders-emoji img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+}
+
+.vc-expfolders-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 48px 16px;
+    text-align: center;
+    color: var(--text-strong);
+}
+
+.vc-expfolders-muted {
+    color: var(--text-muted);
+}
+
+.vc-expfolders-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.vc-expfolders-type-buttons {
+    display: flex;
+    gap: 8px;
+}
