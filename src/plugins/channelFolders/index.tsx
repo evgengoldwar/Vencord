@@ -103,7 +103,12 @@ const GuildContextMenu: NavContextMenuPatchCallback = (children, { guild }: { gu
 
     children.push(
         <Menu.MenuGroup key="vc-channel-folders">
-            <Menu.MenuItem id="vc-channel-folders-settings" label="Папки каналов…" action={() => openLayoutModal(guild.id)} />
+            <Menu.MenuItem
+                id="vc-channel-folders-settings"
+                label="Папки каналов…"
+                leadingAccessory={{ type: "icon", icon: FolderIcon }}
+                action={() => openLayoutModal(guild.id)}
+            />
         </Menu.MenuGroup>
     );
 };
@@ -162,7 +167,8 @@ export default definePlugin({
 
     contextMenus: {
         "channel-context": ChannelContextMenu,
-        "guild-context": GuildContextMenu
+        "guild-context": GuildContextMenu,
+        "guild-header-popout": GuildContextMenu
     },
 
     applyChannelLayout(guildId: string, categoryRecords: Record<string, Channel>, channelsByCategory: Record<string, Channel[]>, noParentChannels: Channel[]) {
