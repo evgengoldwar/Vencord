@@ -1,0 +1,92 @@
+.vc-channelfolders-header-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    margin-right: 4px;
+    border-radius: 4px;
+    color: var(--interactive-text-default);
+    cursor: pointer;
+}
+
+.vc-channelfolders-header-button:hover {
+    color: var(--interactive-text-hover);
+    background: var(--interactive-background-hover);
+}
+
+.vc-channelfolders-header-button-active {
+    color: var(--brand-500);
+}
+
+.vc-channelfolders-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-bottom: 16px;
+}
+
+.vc-channelfolders-heading {
+    margin-top: 8px;
+}
+
+.vc-channelfolders-folder {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle, rgb(128 128 128 / 20%));
+}
+
+.vc-channelfolders-folder-header,
+.vc-channelfolders-channel {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.vc-channelfolders-folder-header > :first-child {
+    flex: 1;
+}
+
+.vc-channelfolders-channel {
+    padding: 2px 4px;
+    border-radius: 4px;
+}
+
+.vc-channelfolders-channel:hover {
+    background: var(--interactive-background-hover);
+}
+
+.vc-channelfolders-channel-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-strong);
+}
+
+.vc-channelfolders-muted {
+    color: var(--text-muted);
+}
+
+.vc-channelfolders-icon-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    color: var(--interactive-text-default);
+    cursor: pointer;
+}
+
+.vc-channelfolders-icon-button:hover {
+    color: var(--interactive-text-hover);
+    background: var(--interactive-background-hover);
+}
+
+.vc-channelfolders-icon-button-disabled {
+    opacity: 0.3;
+    cursor: default;
+}
