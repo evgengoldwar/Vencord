@@ -225,9 +225,16 @@ export default definePlugin({
         return getActiveLayout(guildId)?.folders.find(f => f.channelIds.includes(channelId))?.id;
     },
 
-    getSectionRows(model: { id: string; guildActionSection: unknown; favoritesCategory: unknown; recentsCategory: unknown; }, section: { getRows(): unknown[]; }) {
-        if (getActiveLayout(model.id)?.hideServerItems && [model.guildActionSection, model.favoritesCategory, model.recentsCategory].includes(section))
-            return [];
+    getSectionRows(model: Record<"id" | "guildActionSection" | "favoritesCategory" | "recentsCategory" | "voiceChannelsCategory", any>, section: { getRows(): unknown[]; }) {
+        const layout = getActiveLayout(model.id);
+        if (!layout) return section.getRows();
+
+        const hidden = [
+            ...(layout.hideServerItems ? [model.guildActionSection, model.favoritesCategory, model.recentsCategory] : []),
+            // active voice channels list of servers with channel opt-in, it shows channels outside of the folders
+            ...(layout.hideOtherChannels ? [model.voiceChannelsCategory] : [])
+        ];
+        if (hidden.includes(section)) return [];
 
         return section.getRows();
     },

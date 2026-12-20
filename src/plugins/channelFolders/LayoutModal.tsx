@@ -139,7 +139,7 @@ function LayoutModal({ modalProps, guildId }: { modalProps: RenderModalProps; gu
                 />
                 <FormSwitch
                     title="Скрыть каналы, которых нет в моих папках"
-                    description="Останутся только твои папки, включая голосовые каналы"
+                    description="Останутся только твои папки, включая голосовые каналы. Список активных голосовых каналов тоже скрывается"
                     value={layout.hideOtherChannels}
                     onChange={v => setOption("hideOtherChannels", v)}
                 />
