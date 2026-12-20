@@ -1,3 +1,8 @@
+.vc-channelfolders-header-children {
+    display: flex;
+    align-items: center;
+}
+
 .vc-channelfolders-header-button {
     display: flex;
     align-items: center;

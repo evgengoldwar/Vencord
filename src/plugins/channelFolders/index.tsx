@@ -247,10 +247,10 @@ export default definePlugin({
         if (!guild) return chevron;
 
         return (
-            <>
+            <div className={cl("header-children")}>
                 <HeaderButton guildId={guild.id} />
                 {chevron}
-            </>
+            </div>
         );
     }
 });
