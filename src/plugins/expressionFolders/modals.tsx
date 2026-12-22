@@ -23,9 +23,10 @@ interface FolderModalProps {
     folder?: Folder;
     initialType?: FolderType;
     initialEmoji?: EmojiItem;
+    forReactions?: boolean;
 }
 
-function FolderModal({ modalProps, folder, initialType = "gif", initialEmoji }: FolderModalProps) {
+function FolderModal({ modalProps, folder, initialType = "gif", initialEmoji, forReactions }: FolderModalProps) {
     const [name, setName] = useState(folder?.name ?? "");
     const [type, setType] = useState<FolderType>(folder?.type ?? initialType);
 
@@ -40,7 +41,7 @@ function FolderModal({ modalProps, folder, initialType = "gif", initialEmoji }: 
             return;
         }
 
-        const created = createFolder(trimmed, type);
+        const created = createFolder(trimmed, type, forReactions);
         if (initialEmoji) toggleEmoji(created, initialEmoji);
         if (type === "gif") openGifSelectModal(created);
     };
@@ -67,7 +68,7 @@ function FolderModal({ modalProps, folder, initialType = "gif", initialEmoji }: 
                     <Heading className={Margins.bottom8}>Название</Heading>
                     <TextInput value={name} onChange={setName} maxLength={32} autoFocus />
                 </section>
-                {!folder && !initialEmoji && (
+                {!folder && !initialEmoji && !forReactions && (
                     <section>
                         <Heading className={Margins.bottom8}>Что хранить в папке</Heading>
                         <div className={cl("type-buttons")}>

@@ -15,10 +15,11 @@ import definePlugin from "@utils/types";
 import { EmojiStore, Menu } from "@webpack/common";
 import type { ReactElement } from "react";
 
-import { EmojiItem, hasEmoji, settings, toggleEmoji } from "./data";
+import { EmojiItem, Folder, hasEmoji, settings, toggleEmoji } from "./data";
 import { FolderTabs, FolderTabsProps, FolderView, FolderViewProps } from "./FolderView";
 import { getCachedGifSrc, syncGifCache } from "./gifCache";
 import { openFolderModal } from "./modals";
+import { ReactionFolders, ReactionFoldersProps } from "./ReactionFolders";
 
 function getPickerEmoji(dataset: DOMStringMap): EmojiItem | null {
     const { id, name } = dataset;
@@ -36,36 +37,39 @@ const isCompactFavorites = (resultType: string) => settings.store.compactGifs &&
 
 const debouncedSyncGifCache = debounce(syncGifCache, 2000);
 
+function renderEmojiFoldersItem(id: string, label: string, folders: Folder[], emoji: EmojiItem, forReactions: boolean) {
+    return (
+        <Menu.MenuItem id={id} label={label} leadingAccessory={{ type: "icon", icon: FolderIcon }}>
+            {folders.map(folder => (
+                <Menu.MenuItem
+                    key={folder.id}
+                    id={`${id}-${folder.id}`}
+                    label={hasEmoji(folder, emoji) ? `Убрать из «${folder.name}»` : `Добавить в «${folder.name}»`}
+                    action={() => toggleEmoji(folder, emoji)}
+                />
+            ))}
+            {folders.length > 0 && <Menu.MenuSeparator />}
+            <Menu.MenuItem
+                id={`${id}-new`}
+                label="Новая папка…"
+                action={() => openFolderModal({ initialType: "emoji", initialEmoji: emoji, forReactions })}
+            />
+        </Menu.MenuItem>
+    );
+}
+
 const expressionPickerMenuPatch: NavContextMenuPatchCallback = (children, { target }: { target?: HTMLElement; }) => {
     if (target?.dataset.type !== "emoji") return;
 
     const emoji = getPickerEmoji(target.dataset);
     if (!emoji) return;
 
-    const emojiFolders = settings.store.folders.filter(f => f.type === "emoji");
+    const { folders, reactionFolders, syncReactionFolders } = settings.store;
 
     children.push(
         <Menu.MenuGroup key="vc-expfolders-group">
-            <Menu.MenuItem
-                id="vc-expfolders-emoji"
-                label="Папки"
-                leadingAccessory={{ type: "icon", icon: FolderIcon }}
-            >
-                {emojiFolders.map(folder => (
-                    <Menu.MenuItem
-                        key={folder.id}
-                        id={`vc-expfolders-emoji-${folder.id}`}
-                        label={hasEmoji(folder, emoji) ? `Убрать из «${folder.name}»` : `Добавить в «${folder.name}»`}
-                        action={() => toggleEmoji(folder, emoji)}
-                    />
-                ))}
-                {emojiFolders.length > 0 && <Menu.MenuSeparator />}
-                <Menu.MenuItem
-                    id="vc-expfolders-emoji-new"
-                    label="Новая папка…"
-                    action={() => openFolderModal({ initialType: "emoji", initialEmoji: emoji })}
-                />
-            </Menu.MenuItem>
+            {renderEmojiFoldersItem("vc-expfolders-emoji", "Папки", folders.filter(f => f.type === "emoji"), emoji, false)}
+            {!syncReactionFolders && renderEmojiFoldersItem("vc-expfolders-reaction", "Папки реакций", reactionFolders, emoji, true)}
         </Menu.MenuGroup>
     );
 };
@@ -97,6 +101,15 @@ export default definePlugin({
                     replace: "$self.renderFolderView({activeView:$1,onSelectGIF:$2,onSelectEmoji:$3}),"
                 }
             ]
+        },
+        // Adds folders to the reaction picker, above the emoji list. Discord ships two versions of the emoji picker
+        {
+            find: '"emoji-picker-categories"',
+            all: true,
+            replacement: {
+                match: /(?<=\.Fragment,\{children:\[\i\?\i:null,)(?=\(0,\i\.jsxs\)\("div",\{className:\i\.\i,ref:\i,children:\[.{0,2000}?onEmojiSelect:(\i),)/,
+                replace: "$self.renderReactionFolders({pickerProps:arguments[0],onSelect:$1}),"
+            }
         },
         // Removes hidden buttons (gift, stickers, apps) from the chat input bar
         {
@@ -183,5 +196,6 @@ export default definePlugin({
     },
 
     renderFolderTabs: ErrorBoundary.wrap((props: FolderTabsProps) => <FolderTabs {...props} />, { noop: true }),
-    renderFolderView: ErrorBoundary.wrap((props: FolderViewProps) => <FolderView {...props} />, { noop: true })
+    renderFolderView: ErrorBoundary.wrap((props: FolderViewProps) => <FolderView {...props} />, { noop: true }),
+    renderReactionFolders: ErrorBoundary.wrap((props: ReactionFoldersProps) => <ReactionFolders {...props} />, { noop: true })
 });

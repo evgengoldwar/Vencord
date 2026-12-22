@@ -76,7 +76,17 @@ export const settings = definePluginSettings({
         description: "Скрыть вкладку «Стикеры» в окне выбора гифок и эмодзи",
         default: false
     },
+    syncReactionFolders: {
+        type: OptionType.BOOLEAN,
+        description: "Показывать при выборе реакции те же папки, что и в эмодзи. Если выключить, у реакций будут свои папки (сначала копия папок из эмодзи)",
+        default: true,
+        onChange: (enabled: boolean) => !enabled && copyFoldersToReactions()
+    },
     folders: {
+        type: OptionType.CUSTOM,
+        default: [] as Folder[]
+    },
+    reactionFolders: {
         type: OptionType.CUSTOM,
         default: [] as Folder[]
     }
@@ -90,23 +100,42 @@ export function getFolderIdFromView(view: string | null | undefined) {
     return view?.startsWith(VIEW_PREFIX) ? view.slice(VIEW_PREFIX.length) : null;
 }
 
-export function createFolder(name: string, type: FolderType) {
-    const { folders } = settings.store;
+function copyFoldersToReactions() {
+    const { folders, reactionFolders } = settings.store;
+    if (reactionFolders.length) return;
+
+    settings.store.reactionFolders = folders
+        .filter(f => f.type === "emoji")
+        .map(f => ({ ...f, id: crypto.randomUUID(), gifs: [], emojis: f.emojis.map(e => ({ ...e })) }));
+}
+
+function getFolderList(folder: Folder) {
+    const { folders, reactionFolders } = settings.store;
+    return reactionFolders.some(f => f.id === folder.id) ? reactionFolders : folders;
+}
+
+export function createFolder(name: string, type: FolderType, forReactions = false) {
+    const { folders: emojiFolders, reactionFolders, syncReactionFolders } = settings.store;
+    const folders = forReactions && !syncReactionFolders ? reactionFolders : emojiFolders;
     folders.push({ id: crypto.randomUUID(), name, type, gifs: [], emojis: [] });
     return folders[folders.length - 1];
 }
 
 export function deleteFolder(folder: Folder) {
-    const { folders } = settings.store;
+    const folders = getFolderList(folder);
     const index = folders.findIndex(f => f.id === folder.id);
     if (index !== -1) folders.splice(index, 1);
 }
 
-export function moveFolder(folder: Folder, offset: number) {
-    const { folders } = settings.store;
+// visibleFolders may leave out folders of the list, for example gif folders in the reaction picker
+export function moveFolder(folder: Folder, offset: number, visibleFolders: Folder[]) {
+    const target = visibleFolders[visibleFolders.findIndex(f => f.id === folder.id) + offset];
+    if (!target) return;
+
+    const folders = getFolderList(folder);
     const from = folders.findIndex(f => f.id === folder.id);
-    const to = from + offset;
-    if (from === -1 || to < 0 || to >= folders.length) return;
+    const to = folders.findIndex(f => f.id === target.id);
+    if (from === -1 || to === -1) return;
 
     const [moved] = folders.splice(from, 1);
     folders.splice(to, 0, moved);

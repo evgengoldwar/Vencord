@@ -173,3 +173,52 @@
     display: flex;
     gap: 8px;
 }
+
+.vc-expfolders-reaction-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    grid-area: 1 / 2 / 2 / 3;
+    gap: 4px;
+    padding: 6px 8px;
+}
+
+.vc-expfolders-reaction-tab {
+    max-width: 120px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    overflow: hidden;
+    color: var(--interactive-text-default);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.vc-expfolders-reaction-tab:hover {
+    color: var(--interactive-text-hover);
+    background: var(--interactive-background-hover);
+}
+
+.vc-expfolders-reaction-tab-active {
+    color: var(--text-strong);
+    background: var(--interactive-background-selected);
+}
+
+.vc-expfolders-reaction-view {
+    grid-area: 2 / 2 / -1 / 3;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 8px;
+}
+
+/* Discord's emoji list stays mounted below the open folder to keep its size and scroll position */
+.vc-expfolders-reaction-view ~ * {
+    visibility: hidden;
+}
+
+.vc-expfolders-emoji-unavailable img {
+    filter: grayscale(100%);
+    opacity: 0.5;
+}

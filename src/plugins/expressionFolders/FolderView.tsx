@@ -38,7 +38,7 @@ export interface FolderViewProps {
     onSelectEmoji?(data: { emoji: any; willClose: boolean; }): void;
 }
 
-function openFolderMenu(e: MouseEvent, folder: Folder) {
+export function openFolderMenu(e: MouseEvent, folder: Folder, visibleFolders: Folder[]) {
     ContextMenuApi.openContextMenu(e, () => (
         <Menu.Menu navId="vc-expfolders-folder" onClose={ContextMenuApi.closeContextMenu} aria-label="Папка">
             {folder.type === "gif" && (
@@ -55,8 +55,8 @@ function openFolderMenu(e: MouseEvent, folder: Folder) {
                 leadingAccessory={{ type: "icon", icon: PencilIcon }}
                 action={() => openFolderModal({ folder })}
             />
-            <Menu.MenuItem id="vc-expfolders-move-left" label="Сдвинуть влево" action={() => moveFolder(folder, -1)} />
-            <Menu.MenuItem id="vc-expfolders-move-right" label="Сдвинуть вправо" action={() => moveFolder(folder, 1)} />
+            <Menu.MenuItem id="vc-expfolders-move-left" label="Сдвинуть влево" action={() => moveFolder(folder, -1, visibleFolders)} />
+            <Menu.MenuItem id="vc-expfolders-move-right" label="Сдвинуть вправо" action={() => moveFolder(folder, 1, visibleFolders)} />
             <Menu.MenuSeparator />
             <Menu.MenuItem
                 id="vc-expfolders-delete"
@@ -69,7 +69,7 @@ function openFolderMenu(e: MouseEvent, folder: Folder) {
     ));
 }
 
-function openItemMenu(e: MouseEvent, onRemove: () => void) {
+export function openItemMenu(e: MouseEvent, onRemove: () => void) {
     ContextMenuApi.openContextMenu(e, () => (
         <Menu.Menu navId="vc-expfolders-item" onClose={ContextMenuApi.closeContextMenu} aria-label="Элемент папки">
             <Menu.MenuItem
@@ -100,7 +100,7 @@ export function FolderTabs({ TabComponent, activeView }: FolderTabsProps) {
                         isActive={isActive}
                         viewType={view}
                         activeViewType={activeView}
-                        onContextMenu={e => openFolderMenu(e, folder)}
+                        onContextMenu={e => openFolderMenu(e, folder, folders)}
                     >
                         {folder.name}
                     </TabComponent>
@@ -117,12 +117,12 @@ export function FolderTabs({ TabComponent, activeView }: FolderTabsProps) {
     );
 }
 
-function getEmoji(item: EmojiItem) {
+export function getEmoji(item: EmojiItem) {
     if (item.id) return EmojiStore.getCustomEmojiById(item.id);
     return EmojiUtils.getByName(item.name) ?? EmojiUtils.getByName(item.name.split("::")[0]);
 }
 
-function getEmojiUrl(item: EmojiItem) {
+export function getEmojiUrl(item: EmojiItem) {
     if (item.id) return IconUtils.getEmojiURL({ id: item.id, animated: !!item.animated, size: 48 });
     return getEmoji(item)?.url;
 }
